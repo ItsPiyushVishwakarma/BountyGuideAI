@@ -35,6 +35,59 @@ $env:BOUNTY_PIN='4821'; .\start.bat --lan
 The console prints a phone URL such as `http://192.168.x.x:8765/?pin=4821`. **Always set a PIN**
 in LAN mode, because your target data is sensitive. You can also "Add to Home screen" on the phone.
 
+## Access it from anywhere
+
+> ⚠️ Your target data and AI key are sensitive. Don't put this on a public URL
+> without protection. **GitHub Pages can't host this app** — Pages only serves
+> static sites, and this app needs its Python backend. Use one of these instead.
+
+### A. Run it from GitHub — Codespaces (recommended, nothing to install)
+
+Runs the real app in the cloud straight from this repo. The link is **private to
+your GitHub login**, so only you can open it — from your phone or any computer.
+
+1. On the repo page: **Code ▸ Codespaces ▸ Create codespace on main**. It builds and
+   installs everything automatically (a minute or two).
+2. In the Codespace terminal, run:
+   ```bash
+   python run.py
+   ```
+3. A toast pops up for port **8765** — click **Open in Browser**. That URL works on
+   your phone too (while you're signed in to GitHub). Your data lives in the Codespace
+   and persists between sessions.
+4. Set your Groq key again in **Settings** (the cloud copy starts with an empty database).
+
+Notes: the free plan gives ~60 hours/month — **Stop** the Codespace when you're done
+(Codespaces page ▸ ⋯ ▸ Stop). It also auto-stops when idle; just reopen it to continue.
+Keep the forwarded port set to **Private** unless you deliberately want to share it.
+
+### B. Private link to your own PC — Cloudflare Tunnel (free, data never leaves home)
+
+Best privacy: the app keeps running on your PC and a public HTTPS link tunnels to it.
+Your data and key stay on your machine. Your PC has to be on.
+
+1. Install `cloudflared` (one time): download from
+   https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
+2. Start the app **with a PIN** (so only you can open the public link):
+   ```powershell
+   $env:BOUNTY_PIN='4821'; .\start.bat
+   ```
+3. In a second terminal:
+   ```powershell
+   cloudflared tunnel --url http://localhost:8765
+   ```
+   It prints a public `https://something.trycloudflare.com` URL. Open it as
+   `https://something.trycloudflare.com/?pin=4821` on your phone. The URL changes
+   each time you start the tunnel (a free Cloudflare account gives a fixed one).
+
+### C. Always-on cloud host
+
+You can also deploy to a host like Render, Railway or Fly.io (a `requirements.txt`
+is included; set `BOUNTY_PIN`, and the app reads the `PORT` it's given). Trade-off:
+your data and key then live on that server, and some free tiers reset the SQLite
+database on restart — not ideal for long-term tracking. Codespaces (A) is usually
+the better "from GitHub" option.
+
 ## Free AI coach (optional)
 
 Go to **Settings → AI coach** and pick a provider. All of them are free:
